@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e11">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>body{margin:0;padding-top:env(safe-area-inset-top,0px)}[hidden]{display:none!important}</style>
+<title>Daily habits</title>
+<style>
+/* layout: one phone column, three views, tab bar at the bottom */
+:root{--bg:#0e0e11;--card:#18181d;--solid:#18181d;--ink:#f4f4f6;--mute:#9a9aa5;--line:#2a2a32;--blue:#b7b3ff;--on:#14132a;--gold:#f4f4f6;color-scheme:dark;
+--display:-apple-system,system-ui,sans-serif;--body:-apple-system,system-ui,sans-serif}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+*{box-sizing:border-box}
+main{max-width:460px;margin:0 auto;padding-block:18px 100px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#v-today,#v-progress{grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:var(--display);margin:0;line-height:1.1}
+h1{font-size:1.5rem}h2{font-size:1.1rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px}
+button.primary{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;min-width:0}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:.88rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:10px}
+.pct{font:800 4.6rem/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:4px;height:12px}.bar i{flex:1;border-radius:4px;background:var(--line)}.bar i.f{background:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--card);border-radius:14px;padding:10px 4px}
+.stats b{display:block;font:800 1.7rem var(--display);font-variant-numeric:tabular-nums}
+.stats div:nth-child(2) b{color:var(--gold)}
+.item{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.tick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:none;padding:0;overflow-wrap:anywhere}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--blue);display:grid;place-items:center;font-weight:600}
+[aria-pressed="true"] .box{background:var(--blue);color:var(--on)}
+[aria-pressed="true"] .label{text-decoration:line-through;color:var(--mute)}
+time{font-variant-numeric:tabular-nums;font-weight:600;min-width:3.2em}
+.x{border:0;background:none;color:var(--mute);min-width:44px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:.75rem}
+.cell{aspect-ratio:1;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;position:relative;isolation:isolate}
+.cell s{position:absolute;inset:0;background:var(--blue);border-radius:6px;z-index:-1;text-decoration:none}
+.cell.today{border:2px solid var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:140px}nav [aria-current]{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.card,.stats div{border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(14px)}
+.card{border-radius:22px}.stats div{background:var(--card);border-radius:18px}
+h1{font-size:2.3rem;text-transform:uppercase}h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:.08em}
+.stats b{font-size:2.2rem}
+.hero{display:flex;align-items:center;gap:16px}
+.ring{flex:none;width:148px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p,0)*1%),var(--line) 0);filter:drop-shadow(0 0 14px rgba(111,240,189,.35))}
+.ring>div{width:122px;aspect-ratio:1;border-radius:50%;background:var(--solid);display:grid;place-items:center}
+.pct{font-size:3.4rem;color:var(--ink)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big{font:700 2.8rem/1 var(--display)}
+.glass{width:44px;height:64px;border:2px solid var(--line);border-radius:6px 6px 14px 14px;display:flex;align-items:flex-end;overflow:hidden}
+.glass i{width:100%;background:var(--blue);height:0;transition:height .3s}
+.week{display:flex;gap:4px;align-items:flex-end;height:42px}.week i{flex:1;background:var(--blue);border-radius:3px;min-height:3px;opacity:.8}
+.duo button{flex:1;padding:0}
+.box{border-radius:50%}
+button.primary{box-shadow:0 0 18px rgba(111,240,189,.35)}
+nav{left:50%;right:auto;transform:translateX(-50%);width:min(440px,calc(100% - 24px));bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--solid);border:1px solid var(--line);border-radius:999px;padding:6px}
+nav button{border:0;background:none;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.glass i{transition:none}}
+#habits,#plan,#per{grid-template-columns:minmax(0,1fr)}
+.chart{display:flex;gap:6px;height:170px}.yax{display:flex;flex-direction:column;justify-content:space-between;font-size:.7rem;color:var(--mute);padding-bottom:18px}
+.cols{flex:1;min-width:0;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.cols button{border:0;background:none;padding:0;min-height:0;border-radius:4px;display:flex;flex-direction:column;font-size:.65rem;color:var(--mute)}
+.cols span{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.cols i{width:100%;background:var(--blue);border-radius:4px 4px 0 0}
+.cols em{font-style:normal;height:17px;line-height:17px;text-align:center;width:100%}
+.card,.stats div{border:0;box-shadow:none;backdrop-filter:none;background:var(--card)}
+.card{padding:18px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.6rem;font-weight:600;text-transform:none;letter-spacing:-.02em}
+h2{font-size:1rem;font-weight:600;text-transform:none;letter-spacing:0}
+.pct{font:600 2.3rem var(--body);letter-spacing:-.03em}.stats b{font:600 1.5rem var(--body)}.big{font:600 2rem var(--body)}
+.ring{filter:none;width:128px}.ring>div{width:110px}
+button.primary{box-shadow:none}
+.duo button.primary{background:var(--line);border-color:var(--line);color:var(--ink)}
+.x{opacity:.6}
+.hbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.hbars span{display:flex;align-items:flex-end;height:90px;border-bottom:1px solid var(--line)}
+.hbars i{width:100%;background:var(--blue);border-radius:4px 4px 0 0}.hbars i.miss{opacity:.35}
+.hbars em{display:block;font-style:normal;font-size:.65rem;text-align:center;color:var(--mute)}
+</style>
+<main>
+<div class="row"><button id="prev" aria-label="Previous day">‹</button><div class="grow" style="text-align:center"><h1 id="title">Today</h1><div class="mute" id="date"></div></div><button id="next" aria-label="Next day">›</button></div>
+<div class="mute" id="status" role="status">Loading your habits…</div>
+
+<section id="v-today" style="display:grid;gap:14px">
+  <div class="card hero"><div class="ring" id="ring"><div><div class="pct" id="pct">0%</div></div></div><div class="grow"><h2>Day score</h2><div class="mute" id="count"></div></div></div>
+  <div class="stats"><div><b id="dayno">0</b><span class="mute">day number</span></div><div><b id="streak">0</b><span class="mute">day streak</span></div><div><b id="active">0</b><span class="mute">days you showed up</span></div></div>
+  <div class="card"><h2>Habits</h2><div id="habits" style="display:grid;gap:8px"></div>
+    <form class="row" id="hform"><input class="grow" id="hname" placeholder="New habit" maxlength="60" aria-label="New habit" required><button class="primary">Add</button></form></div>
+  <button id="starter" class="primary" hidden>Start with 3 sample habits and a plan</button>
+</section>
+
+<section id="v-plan" hidden>
+  <div class="card"><h2>Schedule plan</h2><div class="mute" id="pcount"></div><div id="plan" style="display:grid;gap:8px"></div>
+    <form class="row" id="pform" style="flex-wrap:wrap"><input type="time" id="ptime" aria-label="Time" required><input class="grow" id="pname" placeholder="What will you do?" maxlength="60" aria-label="Task" required><button class="primary">Add</button></form></div>
+</section>
+
+<section id="v-progress" hidden style="display:grid;gap:14px">
+  <div class="card"><h2>Overall progress, 14 days</h2><div class="mute" id="avg"></div>
+    <div class="chart"><div class="yax"><span>100%</span><span>50%</span><span>0%</span></div><div class="cols" id="cols"></div></div>
+    <div class="mute" id="picked">Tap a bar to see that day.</div></div>
+  <div class="card"><h2>Last 5 weeks</h2><div class="grid" id="heat"></div><div class="mute">Brighter means more habits done. Tap a day to see or fix it.</div></div>
+  <h2>Each habit</h2><div class="mute">Each chart climbs when you complete the habit and stays flat when you miss it.</div><div id="per" style="display:grid;gap:14px"></div>
+</section>
+</main>
+<nav><button data-v="today" aria-current="page">Today</button><button data-v="plan">Plan</button><button data-v="progress">Progress</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=k=>new Date(k+"T12:00:00");
+const add=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+let items={},days={},sel=key(new Date()),lastToday=sel,store=null,ready=false;
+let chain=Promise.resolve();
+
+const habitsOn=k=>list("habit",k);
+function list(type,k){return Object.entries(items).map(([id,v])=>({id,...v})).filter(i=>i.type===type&&i.created<=k&&(!i.removed||k<i.removed)).sort((a,b)=>(a.time||"").localeCompare(b.time||"")||a.order-b.order)}
+const done=(k,id)=>!!(days[k]&&days[k].done&&days[k].done[id]);
+const ratio=k=>{const h=habitsOn(k);return h.length?h.filter(i=>done(k,i.id)).length/h.length:0};
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function row(i){
+  const r=el("div","item"),b=el("button","tick"),on=done(sel,i.id);
+  b.id="t-"+i.id;b.setAttribute("aria-pressed",on);b.append(el("span","box",on?"✓":""));
+  if(i.time)b.append(el("time",null,i.time));
+  b.append(el("span","label",i.name));
+  b.onclick=()=>{const d={...(days[sel]&&days[sel].done)};d[i.id]=!d[i.id];days[sel]={...days[sel],done:d};save("day",sel,days[sel]);render();$("t-"+i.id)?.focus()};
+  const x=el("button","x","✕");x.setAttribute("aria-label","Remove "+i.name);
+  x.onclick=()=>{ if(x.dataset.sure){const v={...items[i.id],removed:key(new Date())};items[i.id]=v;save("item",i.id,v);render()}
+    else{x.dataset.sure=1;x.textContent="Remove?";setTimeout(()=>{delete x.dataset.sure;x.textContent="✕"},3000)}};
+  r.append(b,x);return r;
+}
+function render(){
+  const today=key(new Date()),h=habitsOn(sel),p=list("plan",sel),n=h.filter(i=>done(sel,i.id)).length;
+  $("title").textContent=sel===today?"Today":sel===add(today,-1)?"Yesterday":parse(sel).toLocaleDateString("en-IN",{weekday:"long"});
+  $("date").textContent=parse(sel).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+  $("next").disabled=sel>=today;
+  $("pct").textContent=Math.round(ratio(sel)*100)+"%";
+  $("count").textContent=h.length?n+" of "+h.length+" habits done":"Add your first habit below";
+  $("ring").style.setProperty("--p",Math.round(ratio(sel)*100));
+  $("habits").replaceChildren(...h.map(row));
+  $("plan").replaceChildren(...p.map(row));
+  $("pcount").textContent=p.length?p.filter(i=>done(sel,i.id)).length+" of "+p.length+" done":"Add a time and a task to plan your day.";
+  const starts=Object.values(items).map(i=>i.created).sort(),first=starts[0];
+  $("dayno").textContent=first&&sel>=first?Math.round((parse(sel)-parse(first))/864e5)+1:0;
+  let s=0,k=ratio(today)>=.5?today:add(today,-1);while(first&&k>=first&&ratio(k)>=.5){s++;k=add(k,-1)}
+  $("streak").textContent=s;
+  $("active").textContent=Object.keys(days).filter(k=>Object.entries(days[k].done||{}).some(([id,v])=>v&&items[id])).length;
+  $("starter").hidden=!ready||Object.keys(items).length>0;
+  const cols=[];for(let j=13;j>=0;j--){const k=add(today,-j),v=Math.round(ratio(k)*100),b=el("button"),s=el("span"),i=el("i");
+    i.style.height=v+"%";s.append(i);b.append(s,el("em",null,parse(k).getDate()));
+    const label=parse(k).toLocaleDateString("en-IN",{day:"numeric",month:"short"})+": "+(first&&k>=first?v+"% done":"not started yet");
+    b.setAttribute("aria-label",label);b.onclick=()=>{$("picked").textContent=label};cols.push(b)}
+  $("cols").replaceChildren(...cols);
+  let sum=0,num=0;for(let j=0;j<7;j++){const k=add(today,-j);if(first&&k>=first){sum+=ratio(k);num++}}
+  $("avg").textContent=num?"Average "+Math.round(sum/num*100)+"% over "+(num===1?"1 day":num+" days"):"Your bars appear once you add habits.";
+  const start=add(today,-((parse(today).getDay()+6)%7)-28);
+  const cells=["M","T","W","T","F","S","S"].map(t=>el("span","mute",t));
+  for(let j=0;j<35;j++){const k=add(start,j),c=el("button","cell"+(k===today?" today":""));
+    c.style.minHeight="0";c.style.padding="0";c.disabled=k>today;
+    const fill=el("s");fill.style.opacity=ratio(k)*.75;c.append(fill,el("span",null,parse(k).getDate()));
+    c.setAttribute("aria-label",k+", "+Math.round(ratio(k)*100)+"% done");
+    c.onclick=()=>{sel=k;show("today")};cells.push(c)}
+  $("heat").replaceChildren(...cells);
+  const now=habitsOn(today);
+  $("per").replaceChildren(...(now.length?now.map(i=>{
+    const from=i.created>add(today,-13)?i.created:add(today,-13),bars=el("div","hbars");let got=0,of=0;
+    for(let k=from;k<=today;k=add(k,1)){of++;const ok=done(k,i.id);if(ok)got++;
+      const col=el("div"),s=el("span"),f=el("i",ok?"":"miss");f.style.height=(got/14*100)+"%";s.append(f);col.append(s,el("em",null,parse(k).getDate()));bars.append(col)}
+    bars.setAttribute("role","img");bars.setAttribute("aria-label",i.name+": done "+got+" of "+of+" days");
+    const c=el("div","card"),top=el("div","row");top.append(el("h2","grow",i.name),el("b",null,Math.round(got/of*100)+"%"));
+    c.append(top,el("div","mute","Done "+got+" of "+of+(of===1?" day":" days")),bars);return c}):[el("div","mute","No habits yet.")]));
+}
+function show(v){for(const n of ["today","plan","progress"])$("v-"+n).hidden=n!==v;
+  $("v-today").style.display=v==="today"?"grid":"none";$("v-progress").style.display=v==="progress"?"grid":"none";
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));render();scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("prev").onclick=()=>{sel=add(sel,-1);render()};
+$("next").onclick=()=>{sel=add(sel,1);render()};
+
+function save(kind,id,val){
+  if(!ready)return;
+  chain=chain.then(()=>store(kind,id,val)).then(()=>{$("status").textContent=$("status").dataset.base||""})
+    .catch(()=>{$("status").textContent="That change did not save. Check your connection and tap it again."});
+}
+function addItem(type,name,time){
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const v={type,name,time:time||"",created:key(new Date()),order:Date.now()};
+  items[id]=v;save("item",id,v);
+}
+$("hform").onsubmit=e=>{e.preventDefault();const n=$("hname").value.trim();if(!n||!ready)return;addItem("habit",n);$("hname").value="";sel=key(new Date());render()};
+$("pform").onsubmit=e=>{e.preventDefault();const n=$("pname").value.trim();if(!n||!ready)return;addItem("plan",n,$("ptime").value);$("pname").value="";sel=key(new Date());render()};
+$("starter").onclick=()=>{
+  ["Study 2 hours","Gym or 30 min walk","No phone in bed"].forEach(n=>addItem("habit",n));
+  [["07:00","Gym"],["10:00","College"],["18:00","Study"],["22:30","Plan tomorrow"]].forEach(([t,n])=>addItem("plan",n,t));
+  render()};
+
+function useLocal(){
+  const read=()=>{try{return JSON.parse(localStorage.getItem("habits"))||{}}catch{return {}}};
+  const s=read();items=s.items||{};days=s.days||{};
+  store=async()=>{localStorage.setItem("habits",JSON.stringify({items,days}))};
+  ready=true;$("status").textContent=$("status").dataset.base="Saved only on this device.";render();
+}
+async function init(){
+  render();
+  const db=await window.claude?.use?.("db"),user=await window.claude?.use?.("user");
+  const uid=user&&await user.id();
+  if(!db||!uid)return useLocal();
+  const mine=db.collection("data/users/"+uid),log=db.collection("data/users/"+uid+"/lists/days");
+  store=(kind,id,val)=>(kind==="item"?mine:log).doc(id).set(val);
+  const got={};
+  const fail=()=>{$("status").textContent="Could not load your habits. Close the page and open it again."};
+  const sync=name=>snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(name==="items"){if(v.type)o[d.id]=v}else o[d.id]=v});
+    if(name==="items")items=o;else days=o;got[name]=1;
+    if(got.items&&got.days){ready=true;$("status").textContent=""}render()};
+  mine.onSnapshot(sync("items"),fail);log.onSnapshot(sync("days"),fail);
+}
+setInterval(()=>{const t=key(new Date());if(t!==lastToday){if(sel===lastToday)sel=t;lastToday=t;render()}},60000);
+init();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</html>

@@ -1,0 +1,1 @@
+{"name": "Daily habits", "short_name": "Habits", "start_url": "./", "display": "standalone", "background_color": "#0e0e11", "theme_color": "#0e0e11", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
